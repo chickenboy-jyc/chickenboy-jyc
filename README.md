@@ -22,6 +22,8 @@
 
 **想直接上手**：下载 [`dsh-agent` 便携版](https://github.com/chickenboy-jyc/dsh-agent/releases/latest)，双击，不用装 Node。
 
+> Windows 会弹「已保护你的电脑」——这个 exe **没有代码签名**（证书要按年付费，这是个自用工具不是要发布的产品）。点「更多信息 → 仍要运行」。不放心的话，打包脚本就是 `electron/build-exe.mjs`，自己 `node electron/build-exe.mjs` 打一份，全程没有额外动作。
+
 ---
 
 ## dsh-agent：一条链，从规则做到 exe
