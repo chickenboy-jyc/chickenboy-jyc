@@ -16,7 +16,7 @@
 |---|---|---|---|
 | [dsh-agent](https://github.com/chickenboy-jyc/dsh-agent) | `node bin/checkup.mjs <目录> --html r.html` | 12 盏灯、3 秒、不要 key。**灰 = 判不了，不是通过** | 15,113 行 · 336 条自测 |
 | [ruanjianjiance](https://github.com/chickenboy-jyc/ruanjianjiance) | `node bin/shipcheck.mjs <目录>` | 确定性扫描：同输入同输出。29,211 行真实代码 1 秒 | 3,659 行 · 28 条自测 |
-| [douya3.0](https://github.com/chickenboy-jyc/douya3.0) | `node tests/checks.test.mjs` | 10 条验收判据，6 个真机用例双向断言 | 6,069 行 |
+| [douya3.0](https://github.com/chickenboy-jyc/douya3.0) | `node tests/checks.test.mjs` | 判据回归：6 用例双向断言。**10 条判据只断言了 3 条，缺口写在 README 里** | 85,226 行 · 主进程 101 模块 |
 | [panyiqi-claw](https://github.com/chickenboy-jyc/panyiqi-claw) | `npm test && npm run gates` | 基准冻结 + 三权责隔离的可运行内核 | 35/35 tests · 4/4 gates |
 | [agent-intent-gate](https://github.com/chickenboy-jyc/agent-intent-gate) | `node src/demo.mjs "把这份诊断报告存成 Word 文件"` | 从真实死锁里抽出来的意图门 + 交付授权门 | 11/11 tests · 零依赖 |
 
@@ -62,7 +62,9 @@ electron/          便携版 exe，双击就开，不用装 Node
 
 ---
 
-## douya3.0：让「我做完了」可以被核对
+## douya3.0：一个完整的桌面 Agent，外加一层能核对它的判据
+
+先说是产品：Windows 安装包 220 MB，自带 Python 运行时和全部技能；主进程 **101 个模块 / 73,307 行**；前端预编译；`npm run start:demo` 零账号进界面。判据是它最硬的一层，所以下面讲判据。
 
 Agent 最危险的不是不会做，是**自信地说做完了**。
 
@@ -77,6 +79,8 @@ Agent 最危险的不是不会做，是**自信地说做完了**。
 十条判据，每条给「通过 / 失败 / **证据不足**」+ 为什么 + 出处。`unverified` 是独立结论——证据不足时说「我不知道」，比猜一个 PASS 诚实。
 
 六条断言是**双向**的：既抓「做错了却判过」，也抓「做对了却判死」。只测一面的测试会奖励越来越严的判据，直到把正确交付全判死——这件事在这个项目里真实发生过。
+
+**但这六条断言只覆盖十条判据里的三条**：`general_build_fresh`（run16）、`general_goal_numeric_consistent`（run17/20/21/22）、`general_deliverable_present`（run19）。另外七条零覆盖——即使逻辑整个写反，测试也不会红。这不是推测，变异测试验过：把 `general_stack_match` 的判断反过来，`npm test` 照样「断言 6 条，失败 0 条」；把 `general_build_fresh` 的旧构建分支改判通过，run16 立刻红。前者说明那七条没接线，后者说明测试本身有接线。两条命令都写在仓库 README 里，可以自己跑。
 
 ---
 
@@ -112,7 +116,7 @@ Agent 最危险的不是不会做，是**自信地说做完了**。
 
 - `dsh-agent` 的 12 盏灯里，有 1 盏（跨文件数据流）永远灰——静态分析证不了跨文件的事，灰是诚实，不是遗漏。核心规则只能读单文件，跨文件 exports 认不出来，遇到就跳过。
 - `ruanjianjiance` 只支持 JS/TS 系，不做类型检查（那该用 `tsc --checkJs`）。`no-guard` 是启发式，只作人工巡检清单，不计入结论。同一个形状下「删掉一个旧的、又新加一个同样的」它看不出来——它拦的是变多，不是换位置。
-- `douya3.0` 公开的是**判据层**，不是产品实现。交付物大小门槛是 `> 0`，占位文件能洗白，这个缺陷记在 `docs/known-gaps.md` 里没藏。
+- `douya3.0` 的产品实现已公开（101 个主进程模块），但前端是**预编译产物**——改 UI 要另外的前端源码，不在库里；`python-runtime`（478 MB）与 `dsh-installer`（286 MB）也没进库，20+ 个 Python 技能要本机装 Python。判据只断言了十条里的三条，交付物大小门槛是 `> 0`（占位文件能洗白），都记在 `docs/known-gaps.md` 里没藏。
 - `panyiqi-claw` 是抽取后的**最小内核**：证据链只到 `artifacts` + `acceptance`，`artifactCustody` / `runtimeEvidence` / `evidenceQuality` 未完整回迁。
 - `AIkefu` 是**方法论文档，不含代码**；结论绑在特定品类和特定语料上，换场景要重新测。
 - 通用基建（多租户、可观测性、部署、生态、企业管控）不是这些仓的强项。
