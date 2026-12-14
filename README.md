@@ -14,7 +14,7 @@
 
 | 仓库 | 一条命令 | 它给出的东西 | 规模 |
 |---|---|---|---|
-| [dsh-agent](https://github.com/chickenboy-jyc/dsh-agent) | `node bin/checkup.mjs <目录> --html r.html` | 12 盏灯、3 秒、不要 key。**灰 = 判不了，不是通过** | 15,113 行 · 336 条自测 |
+| [dsh-agent](https://github.com/chickenboy-jyc/dsh-agent) | `node bin/checkup.mjs <目录> --html r.html` | 12 盏灯、3 秒、不要 key。**灰 = 判不了，不是通过** | 14,896 行（mjs/js/html/css）· 336 条自测 |
 | [ruanjianjiance](https://github.com/chickenboy-jyc/ruanjianjiance) | `node bin/shipcheck.mjs <目录>` | 确定性扫描：同输入同输出。29,211 行真实代码 1 秒 | 3,659 行 · 28 条自测 |
 | [douya3.0](https://github.com/chickenboy-jyc/douya3.0) | `node tests/checks.test.mjs` | 判据回归：6 用例双向断言。**10 条判据只断言了 3 条，缺口写在 README 里** | 85,226 行 · 主进程 101 模块 |
 | [panyiqi-claw](https://github.com/chickenboy-jyc/panyiqi-claw) | `npm test && npm run gates` | 基准冻结 + 三权责隔离的可运行内核 | 35/35 tests · 4/4 gates |
@@ -92,7 +92,7 @@ Agent 最危险的不是不会做，是**自信地说做完了**。
 
 上面几个仓在解决「怎么让 Agent 把任务做完」；这一份反过来，解决「什么情况下不许它动手」。
 
-七篇文档全部带实测数据，其中包括 **五个被自己数据否决的方案**——召回方案三次降级、给历史台账挂商品四条路全灭、品类覆盖预估 60–80% 实测 24.7%。
+九篇文档全部带实测数据，其中包括 **五个被自己数据否决的方案**——召回方案三次降级、给历史台账挂商品四条路全灭、品类覆盖预估 60–80% 实测 24.7%。
 
 > 一个上线前被推翻的假设，比一个上线后被验证的成功值钱：前者说明你有一套能发现错误的方法。
 
