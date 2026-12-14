@@ -14,7 +14,7 @@
 
 | 仓库 | 一条命令 | 它给出的东西 | 规模 |
 |---|---|---|---|
-| [dsh-agent](https://github.com/chickenboy-jyc/dsh-agent) | `node bin/checkup.mjs <目录> --html r.html` | 12 盏灯、3 秒、不要 key。**灰 = 判不了，不是通过** | 14,896 行（mjs/js/html/css）· 336 条自测 |
+| [dsh-agent](https://github.com/chickenboy-jyc/dsh-agent) | `node bin/checkup.mjs <目录> --html r.html` | 12 盏灯、3 秒、不要 key。**灰 = 判不了，不是通过** | 14,632 行 · 344 条自测 |
 | [ruanjianjiance](https://github.com/chickenboy-jyc/ruanjianjiance) | `node bin/shipcheck.mjs <目录>` | 确定性扫描：同输入同输出。29,211 行真实代码 1 秒 | 3,659 行 · 28 条自测 |
 | [douya3.0](https://github.com/chickenboy-jyc/douya3.0) | `node tests/checks.test.mjs` | 判据回归：6 用例双向断言。**10 条判据只断言了 3 条，缺口写在 README 里** | 85,226 行 · 主进程 101 模块 |
 | [panyiqi-claw](https://github.com/chickenboy-jyc/panyiqi-claw) | `npm test && npm run gates` | 基准冻结 + 三权责隔离的可运行内核 | 35/35 tests · 4/4 gates |
@@ -40,9 +40,18 @@ bin/server.mjs     浏览器界面（web/，1,633 行）
 electron/          便携版 exe，双击就开，不用装 Node
 ```
 
-<img src="https://raw.githubusercontent.com/chickenboy-jyc/dsh-agent/master/docs/img/board.png" width="640" alt="12 盏灯：11 绿 1 红 0 灰，结论行给出「不能上」并说明原因">
+> 规模口径：仓库内全部 `.mjs` / `.js` / `.html` / `.css` 共 **14,632 行**，**排除** `fixtures/` 里 2 个埋雷样本（416 行）——那是"考题"，不是产品代码。`.diffcheck/` 三个脚本算在内。可复算：
+> `git ls-files | grep -E '\.(mjs|js|html|css)$' | grep -v '^fixtures/' | while read f; do wc -l < "$f"; done | awk '{s+=$1} END {print s}'`
 
-上面那盏红灯是真的，我没把它调绿：14 条空 catch / 8.8 千行 = 1.59，阈值 2.2。逐条看过，多数是「探测不存在的东西」这类正常失败，但判据分不出，所以只能红着。**调松阈值把它变绿，等于把判据变成装饰。**
+<img src="https://raw.githubusercontent.com/chickenboy-jyc/dsh-agent/master/docs/img/board.png" width="640" alt="灯板：12 盏灯分三组（会不会崩 / 出事看得见吗 / 能不能维护），每盏给绿红灰三态和一句为什么">
+
+自扫 **12 盏全绿**（`node bin/checkup.mjs .`，2026-12-14）。但"全绿"这个词得解释清楚才算数：`silent_density` 是 **9 条 / 9.2 千行 = 0.98**，阈值 2.2 —— 那 9 条空 catch 一条都没少，只是没超过我自己划的线。判据分不出「探测不存在的东西」和「真吞异常」，所以它只能绿着。
+
+**绿只代表"没超过我的标准"，不代表"没问题"。** 结论行因此在全绿时也不肯说「可以上」，它的原话是：
+
+> 静态规则未见问题 —— 但检测到 命令拼接 形态（3 处），而注入与竞态本工具不覆盖。这句话不等于「可以上」
+
+> 上一版这里写的是「有一盏红灯我没把它调绿」。那句话是错的 —— 那盏红灯量的是 `.tmp/` 里一个测试残留的临时文件，不是产品代码。删掉这盏假红灯之后我才发现，连"14 条空 catch"这个数都是残留物撑出来的，真实的量是 9 条。**工具报红灯时，第一步该验的不是代码，是它量的对象对不对。**
 
 体检只是入口，后面还有一条五阶段链路（拆域 → 定策略 → 执行 → 两层校验 → 汇总），目标是产出一张**给下游 agent 用的交接卡**，不是一段给人看的散文。五个阶段哪些交给模型、哪些锁死在代码里，README 里逐段写了理由。
 
