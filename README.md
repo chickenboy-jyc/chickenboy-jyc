@@ -18,7 +18,7 @@
 | [ruanjianjiance](https://github.com/chickenboy-jyc/ruanjianjiance) | `node bin/shipcheck.mjs <目录>` | 确定性扫描：同输入同输出。29,211 行真实代码 1 秒 | 3,659 行 · 28 条自测 |
 | [douya3.0](https://github.com/chickenboy-jyc/douya3.0) | `node tests/checks.test.mjs` | 判据回归：6 用例双向断言。**10 条判据只断言了 3 条，缺口写在 README 里** | 85,226 行 · 主进程 101 模块 |
 | [panyiqi-claw](https://github.com/chickenboy-jyc/panyiqi-claw) | `npm test && npm run gates` | 基准冻结 + 三权责隔离的可运行内核 | 35/35 tests · 4/4 gates |
-| [agent-intent-gate](https://github.com/chickenboy-jyc/agent-intent-gate) | `node src/demo.mjs "把这份诊断报告存成 Word 文件"` | 从真实死锁里抽出来的意图门 + 交付授权门 | 11/11 tests · 零依赖 |
+| [agent-intent-gate](https://github.com/chickenboy-jyc/agent-intent-gate) | `node src/demo.mjs "把这份诊断报告存成 Word 文件"` | 从真实死锁里抽出来的意图门 + 交付授权门 | 25 tests · 24 过 / 1 跳过 / **0 失败** · 零依赖 |
 
 **想直接上手**：下载 [`dsh-agent` 便携版](https://github.com/chickenboy-jyc/dsh-agent/releases/latest)，双击，不用装 Node。
 
@@ -31,7 +31,7 @@
 这个是「一站式」最完整的一个——**同一份引擎，三种入口，全部有自测盯着**：
 
 ```
-engine/     5 条规则的判定逻辑
+engine/     6 条规则的判定逻辑（no-guard 只产 low、不占灯）
    ↓
 bin/checkup.mjs     CLI，300ms 出结论
    ↓
