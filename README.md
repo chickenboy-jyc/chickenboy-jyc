@@ -14,7 +14,7 @@
 
 | 仓库 | 一条命令 | 它给出的东西 | 规模 |
 |---|---|---|---|
-| [dsh-agent](https://github.com/chickenboy-jyc/dsh-agent) | `node bin/checkup.mjs <目录> --html r.html` | 12 盏灯、3 秒、不要 key。**灰 = 判不了，不是通过** | 15,027 行 · 334 条自测 |
+| [dsh-agent](https://github.com/chickenboy-jyc/dsh-agent) | `node bin/checkup.mjs <目录> --html r.html` | 12 盏灯、3 秒、不要 key。**灰 = 判不了，不是通过** | 15,113 行 · 336 条自测 |
 | [ruanjianjiance](https://github.com/chickenboy-jyc/ruanjianjiance) | `node bin/shipcheck.mjs <目录>` | 确定性扫描：同输入同输出。29,211 行真实代码 1 秒 | 3,659 行 · 28 条自测 |
 | [douya3.0](https://github.com/chickenboy-jyc/douya3.0) | `node tests/checks.test.mjs` | 10 条验收判据，6 个真机用例双向断言 | 6,069 行 |
 | [panyiqi-claw](https://github.com/chickenboy-jyc/panyiqi-claw) | `npm test && npm run gates` | 基准冻结 + 三权责隔离的可运行内核 | 35/35 tests · 4/4 gates |
