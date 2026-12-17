@@ -45,7 +45,7 @@ electron/          便携版 exe，双击就开，不用装 Node
 
 <img src="https://raw.githubusercontent.com/chickenboy-jyc/dsh-agent/master/docs/img/board.png" width="640" alt="灯板：12 盏灯分三组（会不会崩 / 出事看得见吗 / 能不能维护），每盏给绿红灰三态和一句为什么">
 
-自扫 **12 盏全绿 · 0 灰**（`node bin/checkup.mjs .`，2026-12-16）。但"全绿"这个词得解释清楚才算数：`silent_density` 是 **9 条 / 9.3 千行 = 0.97**，阈值 2.2 —— 那 9 条空 catch 一条都没少，只是没超过我自己划的线。判据分不出「探测不存在的东西」和「真吞异常」，所以它只能绿着。
+自扫 **12 盏全绿 · 0 灰**（`node bin/checkup.mjs .`，2026-12-17）。但"全绿"这个词得解释清楚才算数：`silent_density` 是 **9 条 / 9.3 千行 = 0.97**，阈值 2.2 —— 那 9 条空 catch 一条都没少，只是没超过我自己划的线。判据分不出「探测不存在的东西」和「真吞异常」，所以它只能绿着。
 
 **绿只代表"没超过我的标准"，不代表"没问题"。** 所以结论不是一个"通过"，而是机器可读的四档判定 `verdict = { code, label, canShip }`，**`canShip` 恒为 false**：
 
