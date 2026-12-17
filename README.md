@@ -14,19 +14,19 @@
 
 | 仓库 | 一条命令 | 它给出的东西 | 规模 |
 |---|---|---|---|
-| [dsh-agent](https://github.com/chickenboy-jyc/dsh-agent) | `node bin/checkup.mjs <目录> --html r.html` | 12 盏灯、3 秒、不要 key。**灰 = 判不了，不是通过** | 14,632 行 · 344 条自测 |
+| [dsh-agent](https://github.com/chickenboy-jyc/dsh-agent)（产品名 **希孚之翼**） | `node bin/checkup.mjs <目录> --html r.html` | 12 盏灯、3 秒、不要 key。**灰 = 判不了，不是通过**；结论四档，**没有「通过」** | 14,792 行 · 360 条自测 |
 | [ruanjianjiance](https://github.com/chickenboy-jyc/ruanjianjiance) | `node bin/shipcheck.mjs <目录>` | 确定性扫描：同输入同输出。29,211 行真实代码 1 秒 | 3,659 行 · 28 条自测 |
 | [douya3.0](https://github.com/chickenboy-jyc/douya3.0) | `node tests/checks.test.mjs` | 判据回归：6 用例双向断言。**10 条判据只断言了 3 条，缺口写在 README 里** | 85,226 行 · 主进程 101 模块 |
 | [panyiqi-claw](https://github.com/chickenboy-jyc/panyiqi-claw) | `npm test && npm run gates` | 基准冻结 + 三权责隔离的可运行内核 | 35/35 tests · 4/4 gates |
 | [agent-intent-gate](https://github.com/chickenboy-jyc/agent-intent-gate) | `node src/demo.mjs "把这份诊断报告存成 Word 文件"` | 从真实死锁里抽出来的意图门 + 交付授权门 | 25 tests · 24 过 / 1 跳过 / **0 失败** · 零依赖 |
 
-**想直接上手**：下载 [`dsh-agent` 便携版](https://github.com/chickenboy-jyc/dsh-agent/releases/latest)，双击，不用装 Node。
+**想直接上手**：下载 [`希孚之翼` 便携版](https://github.com/chickenboy-jyc/dsh-agent/releases/latest)（仓库 `dsh-agent`），双击，不用装 Node。
 
 > Windows 会弹「已保护你的电脑」——这个 exe **没有代码签名**（证书要按年付费，这是个自用工具不是要发布的产品）。点「更多信息 → 仍要运行」。不放心的话，打包脚本就是 `electron/build-exe.mjs`，自己 `node electron/build-exe.mjs` 打一份，全程没有额外动作。
 
 ---
 
-## dsh-agent：一条链，从规则做到 exe
+## 希孚之翼（dsh-agent）：一条链，从规则做到 exe
 
 这个是「一站式」最完整的一个——**同一份引擎，三种入口，全部有自测盯着**：
 
@@ -35,21 +35,30 @@ engine/     6 条规则的判定逻辑（no-guard 只产 low、不占灯）
    ↓
 bin/checkup.mjs     CLI，300ms 出结论
    ↓
-bin/server.mjs     浏览器界面（web/，1,633 行）
+bin/server.mjs     浏览器界面（web/，1,635 行）
    ↓
 electron/          便携版 exe，双击就开，不用装 Node
 ```
 
-> 规模口径：仓库内全部 `.mjs` / `.js` / `.html` / `.css` 共 **14,632 行**，**排除** `fixtures/` 里 2 个埋雷样本（416 行）——那是"考题"，不是产品代码。`.diffcheck/` 三个脚本算在内。可复算：
+> 规模口径：仓库内全部 `.mjs` / `.js` / `.html` / `.css` 共 **14,792 行**，**排除** `fixtures/` 里 2 个埋雷样本（416 行）——那是"考题"，不是产品代码。`.diffcheck/` 三个脚本算在内。可复算：
 > `git ls-files | grep -E '\.(mjs|js|html|css)$' | grep -v '^fixtures/' | while read f; do wc -l < "$f"; done | awk '{s+=$1} END {print s}'`
 
 <img src="https://raw.githubusercontent.com/chickenboy-jyc/dsh-agent/master/docs/img/board.png" width="640" alt="灯板：12 盏灯分三组（会不会崩 / 出事看得见吗 / 能不能维护），每盏给绿红灰三态和一句为什么">
 
-自扫 **12 盏全绿**（`node bin/checkup.mjs .`，2026-12-14）。但"全绿"这个词得解释清楚才算数：`silent_density` 是 **9 条 / 9.2 千行 = 0.98**，阈值 2.2 —— 那 9 条空 catch 一条都没少，只是没超过我自己划的线。判据分不出「探测不存在的东西」和「真吞异常」，所以它只能绿着。
+自扫 **12 盏全绿 · 0 灰**（`node bin/checkup.mjs .`，2026-12-16）。但"全绿"这个词得解释清楚才算数：`silent_density` 是 **9 条 / 9.3 千行 = 0.97**，阈值 2.2 —— 那 9 条空 catch 一条都没少，只是没超过我自己划的线。判据分不出「探测不存在的东西」和「真吞异常」，所以它只能绿着。
 
-**绿只代表"没超过我的标准"，不代表"没问题"。** 结论行因此在全绿时也不肯说「可以上」，它的原话是：
+**绿只代表"没超过我的标准"，不代表"没问题"。** 所以结论不是一个"通过"，而是机器可读的四档判定 `verdict = { code, label, canShip }`，**`canShip` 恒为 false**：
 
-> 静态规则未见问题 —— 但检测到 命令拼接 形态（3 处），而注入与竞态本工具不覆盖。这句话不等于「可以上」
+| code | 什么时候 | 结论句开头 | 退出码 |
+|---|---|---|---|
+| `stop` | 有红灯 | 不能上：… | 1 |
+| `incomplete` | 有灰灯 | 没查完：… | 2 |
+| `suspect` | 0 红 0 灰，但扫到注入形态 | 不能当通过：… | 0 |
+| `limited` | 全绿、也没扫到形态 | 不能当通过：… | 0 |
+
+`limited` 是分水岭：结论句必须点名 6 类**一次都没查**（注入 / 并发竞态 / 业务逻辑错 / 跨文件数据流 / 鉴权与越权 / 配置与依赖漏洞），页面结论条不再给绿底，静态 HTML 也带判定句和这 6 类清单。**清单列在下面不叫说了，写进判定句才叫说了。** 自扫这次的判定是 `suspect`，原话：
+
+> 不能当通过：静态规则那 12 类没报问题，但检测到 命令拼接 形态（3 处），而注入与竞态本工具不覆盖。这句话只说明灯板没报，不是「可以上」
 
 > 上一版这里写的是「有一盏红灯我没把它调绿」。那句话是错的 —— 那盏红灯量的是 `.tmp/` 里一个测试残留的临时文件，不是产品代码。删掉这盏假红灯之后我才发现，连"14 条空 catch"这个数都是残留物撑出来的，真实的量是 9 条。**工具报红灯时，第一步该验的不是代码，是它量的对象对不对。**
 
@@ -123,7 +132,7 @@ Agent 最危险的不是不会做，是**自信地说做完了**。
 
 写在前面而不是藏在最后，因为这些决定了上面那些数字该怎么读：
 
-- `dsh-agent` 的 12 盏灯里，有 1 盏（跨文件数据流）永远灰——静态分析证不了跨文件的事，灰是诚实，不是遗漏。核心规则只能读单文件，跨文件 exports 认不出来，遇到就跳过。
+- `dsh-agent` 的 12 盏灯之外有 6 类**不查**（注入 / 并发竞态 / 业务逻辑 / 跨文件数据流 / 鉴权越权 / 配置依赖）——它们不产生灯，但写进了结论判定：四档 `stop / incomplete / suspect / limited`，全绿也只能到 `limited`（不能当通过），`canShip` 恒 false。跨文件数据流静态证不了，核心规则只读单文件，遇到跨文件 exports 就跳过。
 - `ruanjianjiance` 只支持 JS/TS 系，不做类型检查（那该用 `tsc --checkJs`）。`no-guard` 是启发式，只作人工巡检清单，不计入结论。同一个形状下「删掉一个旧的、又新加一个同样的」它看不出来——它拦的是变多，不是换位置。
 - `douya3.0` 的产品实现已公开（101 个主进程模块），但前端是**预编译产物**——改 UI 要另外的前端源码，不在库里；`python-runtime`（478 MB）与 `dsh-installer`（286 MB）也没进库，20+ 个 Python 技能要本机装 Python。判据只断言了十条里的三条，交付物大小门槛是 `> 0`（占位文件能洗白），都记在 `docs/known-gaps.md` 里没藏。
 - `panyiqi-claw` 是抽取后的**最小内核**：证据链只到 `artifacts` + `acceptance`，`artifactCustody` / `runtimeEvidence` / `evidenceQuality` 未完整回迁。
