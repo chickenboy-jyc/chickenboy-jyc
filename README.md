@@ -14,8 +14,8 @@
 
 | 仓库 | 一条命令 | 它给出的东西 | 规模 |
 |---|---|---|---|
-| [dsh-agent](https://github.com/chickenboy-jyc/dsh-agent)（产品名 **希孚之翼**） | `node bin/checkup.mjs <目录> --html r.html` | 12 盏灯、3 秒、不要 key。**灰 = 判不了，不是通过**；结论四档，**没有「通过」**。页面另有 ② 业务漏洞攻击 · ③ 故障演练 两个独立入口（跑本机沙箱），不和你选的目录混在一起 | 24,192 行 · 544 条自测 |
-| [ruanjianjiance](https://github.com/chickenboy-jyc/ruanjianjiance) | `node bin/shipcheck.mjs <目录>` | 确定性扫描：同输入同输出。29,211 行真实代码 1 秒 | 3,890 行 · 41 条自测 |
+| [dsh-agent](https://github.com/chickenboy-jyc/dsh-agent)（产品名 **希孚之翼**） | `node bin/checkup.mjs <目录> --html r.html`（逐条 findings：`bin/shipcheck.mjs`；MCP：`bin/shipcheck-mcp.mjs`） | 12 盏灯、3 秒、不要 key。**灰 = 判不了，不是通过**；结论四档，**没有「通过」**。页面另有 ② 业务漏洞攻击 · ③ 故障演练 两个独立入口（跑本机沙箱），不和你选的目录混在一起 | 24,227 行 · 567 条自测 |
+| [ruanjianjiance](https://github.com/chickenboy-jyc/ruanjianjiance)（**2026-12-18 已并入 dsh-agent · 归档只读**） | — | 原 `shipcheck`：确定性扫描器。引擎 + CLI + MCP + 对照样本 + 41 条断言**全部并进 dsh-agent**（见其 `docs/shipcheck-CLI.md`）——**不再有第二份引擎** | 3,890 行 → 现在都在 dsh-agent 里 |
 | [douya-3.0-new](https://github.com/chickenboy-jyc/douya-3.0-new)（引擎 **DSH3.0**；演进证据见 [douya3.0，已归档](https://github.com/chickenboy-jyc/douya3.0)） | `node tests/run_all.js` | 引擎门禁：意图规则表 R0–R7 / 执行硬闸 / 四阶段预算 / 交付状态门禁 / 质量门 L1–L5 / 覆盖保护，**690 条断言一次跑完** | 主进程 108 模块 · 7.56 万行 · 56 技能 · 15 files · 690 pass |
 | [panyiqi-claw](https://github.com/chickenboy-jyc/panyiqi-claw) | `npm test && npm run gates` | 基准冻结 + 三权责隔离的可运行内核 | 35/35 tests · 4/4 gates |
 | [agent-intent-gate](https://github.com/chickenboy-jyc/agent-intent-gate) | `node src/demo.mjs "把这份诊断报告存成 Word 文件"` | 从真实死锁里抽出来的意图门 + 交付授权门 | 25 tests · 24 过 / 1 跳过 / **0 失败** · 零依赖 |
@@ -40,7 +40,7 @@ bin/server.mjs     浏览器界面（web/，2,926 行）
 electron/          便携版 exe，双击就开，不用装 Node
 ```
 
-> 规模口径：仓库内全部 `.mjs` / `.js` / `.html` / `.css` 共 **24,192 行**，**排除** `fixtures/` 里 2 个埋雷样本（416 行）——那是"考题"，不是产品代码。`.diffcheck/` 三个脚本算在内。可复算：
+> 规模口径：仓库内全部 `.mjs` / `.js` / `.html` / `.css` 共 **24,227 行**，**排除** `fixtures/` 里 2 个埋雷样本（416 行）——那是"考题"，不是产品代码。`.diffcheck/` 三个脚本算在内。可复算：
 > `git ls-files | grep -E '\.(mjs|js|html|css)$' | grep -v '^fixtures/' | while read f; do wc -l < "$f"; done | awk '{s+=$1} END {print s}'`
 
 <img src="https://raw.githubusercontent.com/chickenboy-jyc/dsh-agent/master/docs/img/board.png" width="640" alt="灯板：12 盏灯分三组（会不会崩 / 出事看得见吗 / 能不能维护），每盏给绿红灰三态和一句为什么">
@@ -76,7 +76,15 @@ electron/          便携版 exe，双击就开，不用装 Node
 
 ---
 
-## ruanjianjiance：为什么必须有一个不会漂的尺子
+## shipcheck（原 ruanjianjiance，已并入 dsh-agent）：为什么必须有一个不会漂的尺子
+
+> **2026-12-18：这个仓库已并入 [dsh-agent](https://github.com/chickenboy-jyc/dsh-agent) 并归档只读。**
+> 原因是同一条判据自己撞上了自己：`dsh-agent/engine/` 一直是它的副本，靠 vendoring 同步，
+> 结果**副本落后两天**（源已支持 HTML 内嵌脚本，副本没有 → 单文件 H5 一个文件都收不到）和
+> **副本比源新**（为修另一个项目的假阳性在副本里加了一条判据，源没有）各坑了一次，两次都是
+> 「结论错了但报告上看不出来」。**同一个东西有两个家，迟早会不一致** —— 所以把独有的
+> CLI / MCP / 对照样本 / 41 条断言全搬过去，同步机制整套删掉。
+> 引擎、命令、规则表、校准史现在都在那边：`bin/shipcheck.mjs`、`bin/shipcheck-mcp.mjs`、`docs/shipcheck-CLI.md`。
 
 如果让模型自己判断「这段代码有没有问题」，它会复现四个坑：分支每次不一样、读到的结果是转述不是原文、同一个 bug 时而报时而不报、文件一大就开始总结。
 
@@ -146,7 +154,7 @@ electron/          便携版 exe，双击就开，不用装 Node
 
 - `dsh-agent` 的 12 盏灯之外有 6 类**不查**（注入 / 并发竞态 / 业务逻辑 / 跨文件数据流 / 鉴权越权 / 配置依赖）——它们不产生灯，但写进了结论判定：四档 `stop / incomplete / suspect / limited`，全绿也只能到 `limited`（不能当通过），`canShip` 恒 false。跨文件数据流静态证不了，核心规则只读单文件，遇到跨文件 exports 就跳过。
 - `dsh-agent` 的 ②③ 现在打的始终是内置沙箱（虚拟用户 / 虚拟订单 / 虚拟支付），**不看你选的目录** —— 拿真项目当靶子的适配层还没做。第 0 步也只是静态线索（读文件、匹配关键字）做的分诊，不把项目跑起来看。
-- `ruanjianjiance` 只支持 JS/TS 系，不做类型检查（那该用 `tsc --checkJs`）。`no-guard` 是启发式，只作人工巡检清单，不计入结论。同一个形状下「删掉一个旧的、又新加一个同样的」它看不出来——它拦的是变多，不是换位置。
+- shipcheck（原 `ruanjianjiance`，现为 dsh-agent 的 `bin/shipcheck.mjs`）只支持 JS/TS 系，不做类型检查（那该用 `tsc --checkJs`）。`no-guard` 是启发式，只作人工巡检清单，不计入结论。同一个形状下「删掉一个旧的、又新加一个同样的」它看不出来——它拦的是变多，不是换位置。
 - `douya-3.0-new` 主线：源码可见许可，学习 / 评估 / 二次开发允许，做成对外桌面产品或在线服务不允许（见其 `LICENSE`）。前端是**预编译产物**，改 UI 要另外的前端源码，不在库里；`python-runtime`（约 455 MB）与 `dsh-installer`（约 286 MB）不在库里——部分 Python 技能与 dsh 运行时需本机环境。**证据链尚未回迁**：CI、`gates/` 三道门禁、真机语料仍在归档仓 `douya3.0`（链接见上文）；690 条断言跑通 ≠ 每条判据都接了线。README 还登记了一个未修的洞：`drain()` 在"用户叫停 / 工具失败 / 门禁阻断 / 目标未完成"四个非正常终态仍会放行模型正文。这些没藏，写在它自己的 README「边界」段里。
 - `panyiqi-claw` 是抽取后的**最小内核**：证据链只到 `artifacts` + `acceptance`，`artifactCustody` / `runtimeEvidence` / `evidenceQuality` 未完整回迁。
 - `AIkefu` 是**方法论文档，不含代码**；结论绑在特定品类和特定语料上，换场景要重新测。
