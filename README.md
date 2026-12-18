@@ -16,7 +16,7 @@
 |---|---|---|---|
 | [dsh-agent](https://github.com/chickenboy-jyc/dsh-agent)（产品名 **希孚之翼**） | `node bin/checkup.mjs <目录> --html r.html` | 12 盏灯、3 秒、不要 key。**灰 = 判不了，不是通过**；结论四档，**没有「通过」**。页面另有 ② 业务漏洞攻击 · ③ 故障演练 两个独立入口（跑本机沙箱），不和你选的目录混在一起 | 24,192 行 · 544 条自测 |
 | [ruanjianjiance](https://github.com/chickenboy-jyc/ruanjianjiance) | `node bin/shipcheck.mjs <目录>` | 确定性扫描：同输入同输出。29,211 行真实代码 1 秒 | 3,890 行 · 41 条自测 |
-| [douya3.0](https://github.com/chickenboy-jyc/douya3.0) | `node tests/checks.test.mjs` | 判据回归：6 用例双向断言。**10 条判据只断言了 3 条，缺口写在 README 里** | 85,226 行 · 主进程 101 模块 |
+| [douya-3.0-new](https://github.com/chickenboy-jyc/douya-3.0-new)（引擎 **DSH3.0**；演进证据见 [douya3.0，已归档](https://github.com/chickenboy-jyc/douya3.0)） | `node tests/run_all.js` | 引擎门禁：意图规则表 R0–R7 / 执行硬闸 / 四阶段预算 / 交付状态门禁 / 质量门 L1–L5 / 覆盖保护，**690 条断言一次跑完** | 主进程 108 模块 · 7.56 万行 · 56 技能 · 15 files · 690 pass |
 | [panyiqi-claw](https://github.com/chickenboy-jyc/panyiqi-claw) | `npm test && npm run gates` | 基准冻结 + 三权责隔离的可运行内核 | 35/35 tests · 4/4 gates |
 | [agent-intent-gate](https://github.com/chickenboy-jyc/agent-intent-gate) | `node src/demo.mjs "把这份诊断报告存成 Word 文件"` | 从真实死锁里抽出来的意图门 + 交付授权门 | 25 tests · 24 过 / 1 跳过 / **0 失败** · 零依赖 |
 
@@ -90,13 +90,19 @@ electron/          便携版 exe，双击就开，不用装 Node
 
 ---
 
-## douya3.0：一个完整的桌面 Agent，外加一层能核对它的判据
+## douya-3.0-new：把行业判断写进引擎，而不只是把它变聪明
 
-先说是产品：Windows 安装包 220 MB，自带 Python 运行时和全部技能；主进程 **101 个模块 / 73,307 行**；前端预编译；`npm run start:demo` 零账号进界面。判据是它最硬的一层，所以下面讲判据。
+先说产品：这是当前主线，引擎从 2.2 一代换成 **DSH3.0 / Harness**；主进程 **108 个模块 / 7.56 万行 JavaScript · 56 个技能**，前端预编译（`dist/`），`node tests/run_all.js` 一条命令 **15 files · 690 pass · 0 fail**。
 
-Agent 最危险的不是不会做，是**自信地说做完了**。
+**这一版真正多出来的东西，不是更聪明，是更懂你在说什么。** 聪明到一定程度就够用了；难的是每次对话里那句没说全的用意——「帮我改一下」到底改哪份、「这个方案不错」是不是让你动手、「如果目标不匹配请指出」是假设还是指令。3.0 把这些判断从模型的好胜心里搬进了确定性代码：意图规则表 R0–R7 每条判定带 rule 名和命中特征位，多子句拆正向/否定，指代与确认走 C0–C4——**记录讨论对象 ≠ 建立待执行任务**。说"这个方案不错"不建任务；说"按这个做，存成 md"才建。
 
-下面每一条都来自真机记录，语料原样在 `tests/fixtures/runs/`：
+同时把行业知识**蒸馏进了引擎**：[`skills/_playbook/data.json`](https://github.com/chickenboy-jyc/douya-3.0-new/blob/main/skills/_playbook/data.json) 里是按角色（口腔厂家 / 医生 / 经销商 / 平台）组织的业务目标 → 任务映射——新品推广要"完善卖点 → 7 天内容计划 → 首批小红书 → 媒体传播 → 发布活动"，招商获客要"梳理政策 → 邀约话术 → 投放计划 → 线下招商会"。这些不是通用模板，是从真实运营里抽出来的路径。模型负责表达，引擎负责认出"你现在在哪一步、该给哪一样"。
+
+六层判定全部在运行时、不靠提示词劝：意图规则表 R0–R7（每个判定带 rule 名和命中特征位）→ 执行硬闸（视觉自检 ≤3 轮 / 无进展熔断 / 60 次提醒 100 次暂停）→ 四阶段预算（S1=12 / S2=55 / S3=25 / **S4 预留 15 不可借**）→ 交付状态门禁（暂停时**扣留**模型草稿，只发运行时生成的中止说明）→ 质量门 L1–L5（每条阻断带 `file + line + 原文片段`）→ 覆盖保护（默认写 `V2`、开轮快照、硬覆盖可事后恢复）。
+
+**这一版不是凭空冒出来的：前置条件在归档仓里。** 那些闸门不是设计出来的，是被真实失败逼出来的——原始证据在 [douya3.0（已归档）](https://github.com/chickenboy-jyc/douya3.0) 的 `docs/evidence-log.md`（9 轮真机）、`docs/verification.md`（130 个任务逐行核对）、`docs/known-gaps.md`（19 条已知缺陷，含 3 条公开撤回的结论），以及 `gates/` 三道门禁（覆盖 / 变异 / SSE 错误契约）。更早的 2.2 快照在 [douya-claw（已归档）](https://github.com/chickenboy-jyc/douya-claw)，`DESIGN.md` 和 `AGENTS.md` 记着当时的设计取舍。**归档仓仍公开可读，链接不失效。**
+
+判据层来自那些真机记录，不是我写的注释：
 
 | 它声称的 | 实际发生的 | 抓它的判据 |
 |---|---|---|
@@ -104,11 +110,7 @@ Agent 最危险的不是不会做，是**自信地说做完了**。
 | 「跳跃高度提高 20%」 | 把**参数** +20% 当成**指标** +20%，实际幅度 +72% | `general_goal_numeric_consistent` |
 | 交了一张读数表 | 同一指标一行 `+20.00%` 一行 `−16.67%`，表自己打自己脸 | 同上（矛盾检测） |
 
-十条判据，每条给「通过 / 失败 / **证据不足**」+ 为什么 + 出处。`unverified` 是独立结论——证据不足时说「我不知道」，比猜一个 PASS 诚实。
-
-六条断言是**双向**的：既抓「做错了却判过」，也抓「做对了却判死」。只测一面的测试会奖励越来越严的判据，直到把正确交付全判死——这件事在这个项目里真实发生过。
-
-**但这六条断言只覆盖十条判据里的三条**：`general_build_fresh`（run16）、`general_goal_numeric_consistent`（run17/20/21/22）、`general_deliverable_present`（run19）。另外七条零覆盖——即使逻辑整个写反，测试也不会红。这不是推测，变异测试验过：把 `general_stack_match` 的判断反过来，`npm test` 照样「断言 6 条，失败 0 条」；把 `general_build_fresh` 的旧构建分支改判通过，run16 立刻红。前者说明那七条没接线，后者说明测试本身有接线。两条命令都写在仓库 README 里，可以自己跑。
+两条方法论也从那个阶段带过来了：**「拿不到证据就是 `unverified`，不是 `pass`」**，以及**变异测试先于结论**——当年"6 用例全绿、实际只测到 3 条判据"就是靠把 `general_stack_match` 整个反转、`npm test` 却照样全绿才发现的。这条历史留在归档仓 README 里，不删；它解释了为什么这一版是六层闸门，而不是一句"模型说完成就算完成"。
 
 ---
 
@@ -145,7 +147,7 @@ Agent 最危险的不是不会做，是**自信地说做完了**。
 - `dsh-agent` 的 12 盏灯之外有 6 类**不查**（注入 / 并发竞态 / 业务逻辑 / 跨文件数据流 / 鉴权越权 / 配置依赖）——它们不产生灯，但写进了结论判定：四档 `stop / incomplete / suspect / limited`，全绿也只能到 `limited`（不能当通过），`canShip` 恒 false。跨文件数据流静态证不了，核心规则只读单文件，遇到跨文件 exports 就跳过。
 - `dsh-agent` 的 ②③ 现在打的始终是内置沙箱（虚拟用户 / 虚拟订单 / 虚拟支付），**不看你选的目录** —— 拿真项目当靶子的适配层还没做。第 0 步也只是静态线索（读文件、匹配关键字）做的分诊，不把项目跑起来看。
 - `ruanjianjiance` 只支持 JS/TS 系，不做类型检查（那该用 `tsc --checkJs`）。`no-guard` 是启发式，只作人工巡检清单，不计入结论。同一个形状下「删掉一个旧的、又新加一个同样的」它看不出来——它拦的是变多，不是换位置。
-- `douya3.0` 的产品实现已公开（101 个主进程模块），但前端是**预编译产物**——改 UI 要另外的前端源码，不在库里；`python-runtime`（478 MB）与 `dsh-installer`（286 MB）也没进库，20+ 个 Python 技能要本机装 Python。判据只断言了十条里的三条，交付物大小门槛是 `> 0`（占位文件能洗白），都记在 `docs/known-gaps.md` 里没藏。
+- `douya-3.0-new` 主线：源码可见许可，学习 / 评估 / 二次开发允许，做成对外桌面产品或在线服务不允许（见其 `LICENSE`）。前端是**预编译产物**，改 UI 要另外的前端源码，不在库里；`python-runtime`（约 455 MB）与 `dsh-installer`（约 286 MB）不在库里——部分 Python 技能与 dsh 运行时需本机环境。**证据链尚未回迁**：CI、`gates/` 三道门禁、真机语料仍在归档仓 `douya3.0`（链接见上文）；690 条断言跑通 ≠ 每条判据都接了线。README 还登记了一个未修的洞：`drain()` 在"用户叫停 / 工具失败 / 门禁阻断 / 目标未完成"四个非正常终态仍会放行模型正文。这些没藏，写在它自己的 README「边界」段里。
 - `panyiqi-claw` 是抽取后的**最小内核**：证据链只到 `artifacts` + `acceptance`，`artifactCustody` / `runtimeEvidence` / `evidenceQuality` 未完整回迁。
 - `AIkefu` 是**方法论文档，不含代码**；结论绑在特定品类和特定语料上，换场景要重新测。
 - 通用基建（多租户、可观测性、部署、生态、企业管控）不是这些仓的强项。
