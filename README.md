@@ -1,12 +1,14 @@
 # 潘一琪 / chickenboy-jyc
 
-**AI 应用工程 / Agent 系统开发者**。医疗健康（口腔耗材 B2B 电商）行业背景，问题从业务里长出来，工程自己做到底，验收自己跑。
+**Independent AI Product Developer**
+
+独立设计并开发 AI Agent 产品：从业务问题识别、系统架构、代码实现到测试验证与持续迭代。医疗健康（口腔耗材 B2B 电商）行业背景，问题从业务里长出来，一个人从需求做到落地。
 
 主线是一句话：**让「Agent 做完了」可以被机器核对。**
 
 不是把模型变聪明，是把「能不能动手、算不算完成、答错能不能定位到哪一环」从提示词搬进确定性代码。模型会换代；门槛不会自动下降。
 
-三个项目都是我一个人做的：问题定义 → 规则 / 代码 → 验收 → 证据。工程改动借助 AI 编程工具完成，并逐条验证；下面每个数字都给了复算命令，**2026-12-28 在本机重新跑过**（Node v22.23.4，浅克隆仓库后直接跑，没有 `npm install`）。
+三个项目从需求发现到产品落地都是我一个人独立完成（Solo Developer）。工程改动借助 AI 编程工具完成，并逐条验证；下面每个数字都给了复算命令，**2026-12-28 在本机重新跑过**（Node v22.23.4，浅克隆仓库后直接跑，没有 `npm install`）。
 
 ---
 
@@ -20,7 +22,6 @@
 - **一条命令**：`node eval/check.mjs` → 80 条评测 PASS（77 baseline / 3 known_issue）；`node samples/run-tests.mjs` → 15/15 PASS；`node docs/cx01-regression-gate-v0/tools/cx01-run.mjs` → CX01 v0 10 case / 47 断言全过
 - **先看**：[在线体验 mmmclaw.com/kf](https://mmmclaw.com/kf) · [案例台](https://chickenboy-jyc.github.io/AIkefu/) · 16 篇带实测数据的文档 · 五个被自己数据否决的方案
 - **边界**：公开的是脱敏机制样本、评测基线与证据，不含业务源码；CX01 v0 只覆盖 10 条可取证 case，F01–F12 故障注入 v1 未实现，不宣称覆盖
-- **谁做的**：AI 落地负责人（单人负责）：边界规则、知识治理、验收口径、线上故障排查；没有独立工程团队，工程改动借助 AI 编程工具完成并验证
 
 ### 2. [希孚之翼（dsh-agent）](https://github.com/chickenboy-jyc/dsh-agent) — 上线前体检：这东西能不能上
 
@@ -44,6 +45,18 @@
 
 ---
 
+## 个人贡献（Solo Developer）
+
+| 项目 | 个人贡献 |
+|---|---|
+| **AIkefu** | 独立完成产品设计、架构设计、AI 工作流、代码实现、测试及迭代。客服团队提供业务测试和反馈。 |
+| **希孚之翼（dsh-agent）** | 独立完成产品设计、检测规则、扫描引擎、Agent 工作流、MCP 接口、测试体系及迭代。 |
+| **douya-3.0-new** | 独立完成 Agent 设计、核心功能、技能体系、上下文管理、交付门禁及测试。 |
+
+客服团队提供业务测试和反馈，不改变「从需求发现到产品落地由我一个人完成」这件事——它只说明产品真的进过业务现场。
+
+---
+
 ## 技术可信度：每条结论都能自己复核
 
 | | AIkefu | 希孚之翼（dsh-agent） | douya-3.0-new |
@@ -52,7 +65,6 @@
 | 关键代码入口 | `eval/check.mjs`、`samples/run-tests.mjs`、`docs/cx01-regression-gate-v0/tools/cx01-run.mjs`、`slices/`（415 行脱敏框架） | `engine/`（规则）→ `lib/checkup.mjs`（13 盏灯唯一定义处）→ `bin/checkup.mjs` / `bin/server.mjs` / `electron/`；MCP：`bin/shipcheck-mcp.mjs` | `src/main/agentEngineDsh.js`（主循环）、`intentGate.js`、`execBudget.js`、`deliveryStateGate.js`、`qualityGate.js`、`overwriteGuard.js` |
 | 验证命令 | `node eval/check.mjs` | `node bin/checkup.mjs .` | `node tests/run_all.js` |
 | 2026-12-28 复跑 | 80 条 PASS · 样本 15/15 · CX01 10/10 case、47/47 断言 · runner 自测 16/16 | 13 通过 / 0 不通过 / 0 不确定 · 判定 `suspect`（扫到 3 处命令拼接形态）· 自测 611 条全过（CI） | 16 files · 653 pass · 0 fail（35.1s） |
-| 个人贡献 | 边界规则、知识治理、验收口径、线上排障；工程改动借助 AI 编程工具完成并验证 | 判据、引擎、CLI、页面、exe 打包、自测，全是一个人 | 产品定义、引擎与门禁规则、验收断言、发布；工程改动借助 AI 编程工具完成并逐条验证 |
 | 现在就能体验 | [mmmclaw.com/kf](https://mmmclaw.com/kf) · [案例台](https://chickenboy-jyc.github.io/AIkefu/) | [便携版 exe](https://github.com/chickenboy-jyc/dsh-agent/releases/latest) · [13 个案例](https://chickenboy-jyc.github.io/dsh-agent/cases.html) | [官网下载](https://mmmclaw.com/douya-ai.html) · 仓库内 `docs/screenshots/` |
 
 ---
