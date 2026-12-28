@@ -19,7 +19,7 @@
 | [douya-3.0-new](https://github.com/chickenboy-jyc/douya-3.0-new)（引擎 **DSH3.0**；演进证据见 [douya3.0，已归档](https://github.com/chickenboy-jyc/douya3.0)） | `node tests/run_all.js` | 引擎门禁：意图规则表 R0–R7 / 执行硬闸 / 交付状态门禁 / 质量门 L1–L5 / 覆盖保护，**594 条断言一次跑完** | 主进程 95 模块 · 7.18 万行 · 56 技能 · 14 files · 594 pass |
 | [panyiqi-claw](https://github.com/chickenboy-jyc/panyiqi-claw) | `npm test && npm run gates` | 基准冻结 + 三权责隔离的可运行内核 | 35/35 tests · 4/4 gates |
 | [agent-intent-gate](https://github.com/chickenboy-jyc/agent-intent-gate) | `node src/demo.mjs "把这份诊断报告存成 Word 文件"` | 从真实死锁里抽出来的意图门 + 交付授权门 | 25 tests · 24 过 / 1 跳过 / **0 失败** · 零依赖 |
-| [AIkefu](https://github.com/chickenboy-jyc/AIkefu) | `node eval/check.mjs`（离线评测校验）；`node samples/run-tests.mjs`（机制样本自测） | 客服 AI 的边界设计：**什么时候不许它答**。80 条脱敏真实会话回归集（77 baseline + 3 known_issue 复现历史故障）+ 15 条零依赖样本自测；在线体验 [mmmclaw.com/kf](https://mmmclaw.com/kf)。公开的是脱敏机制样本、评测基线与证据，不含公司业务源码 | 80 条评测 · 15/15 自测 · CI 五道闸 |
+| [AIkefu](https://github.com/chickenboy-jyc/AIkefu) | `node eval/check.mjs`（离线评测校验）；`node samples/run-tests.mjs`（机制样本自测） | 客服 AI 的边界设计：**什么时候不许它答**。80 条脱敏真实会话回归集（77 baseline + 3 known_issue 复现历史故障）+ 15 条零依赖样本自测；在线体验 [mmmclaw.com/kf](https://mmmclaw.com/kf)。公开的是脱敏机制样本、评测基线与证据，不含公司业务源码 | 80 条评测 · 15/15 自测 · CX01 runner 自测 14/14 · CI 六道闸 |
 
 **想直接上手**：下载 [`希孚之翼` 便携版](https://github.com/chickenboy-jyc/dsh-agent/releases/latest)（仓库 `dsh-agent`），双击，不用装 Node。
 
