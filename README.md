@@ -27,7 +27,7 @@
 > 给代码做「上线前体检」的桌面工具。同一份引擎，CLI / 浏览器 / 便携 exe 三种入口。
 
 - **解决什么**：前端页把 91 段内部注释发给客户；2.5MB 路由文件被静默跳过却没人知道；agent 76 轮里 72 轮引擎没起来还报完成；全绿时一条出口说"可以上"、另一条说"不能当通过"。
-- **一条命令**：`node bin/checkup.mjs <目录>` → 13 盏灯、3 秒、不要 key、零依赖；自扫本仓 74 个文件 / 2.74 万行 → **13 通过 / 0 不通过 / 0 不确定**
+- **一条命令**：`node bin/checkup.mjs <目录>` → 13 盏灯、3 秒、不要 key、零依赖；自扫本仓 74 个文件 / 2.74 万行 → **13 通过 / 0 不通过 / 0 不确定**。自测 `node bin/selftest.mjs` → **611 条全过**（CI Node 20 / 22，2026-12-28）
 - **另一条出口**：`node bin/shipcheck.mjs <目录>`（逐条 findings + 基线只拦新增）；`node bin/shipcheck-mcp.mjs`（stdio MCP：`shipcheck_scan` / `shipcheck_rules`）
 - **先看**：[13 个真实案例](https://chickenboy-jyc.github.io/dsh-agent/cases.html) · [便携版 exe 下载](https://github.com/chickenboy-jyc/dsh-agent/releases/latest) · 13 盏灯怎么判、为什么不给「通过」
 - **边界**：灰 = 判不了，不是通过；结论四档 `stop / incomplete / suspect / limited`，`canShip` 恒 false；注入、并发竞态等 6 类明写不查
@@ -51,7 +51,7 @@
 | 架构图 | README 内两张 mermaid：业务流转 / 请求流水线（三版本排查） | `docs/img/board.png` 灯板 + `trace.png` 链路 + `history.png` 历史 | [`docs/ARCHITECTURE.md`](https://github.com/chickenboy-jyc/douya-3.0-new/blob/main/docs/ARCHITECTURE.md) 分层图（引擎层 / 判定层 / 保障层） |
 | 关键代码入口 | `eval/check.mjs`、`samples/run-tests.mjs`、`docs/cx01-regression-gate-v0/tools/cx01-run.mjs`、`slices/`（415 行脱敏框架） | `engine/`（规则）→ `lib/checkup.mjs`（13 盏灯唯一定义处）→ `bin/checkup.mjs` / `bin/server.mjs` / `electron/`；MCP：`bin/shipcheck-mcp.mjs` | `src/main/agentEngineDsh.js`（主循环）、`intentGate.js`、`execBudget.js`、`deliveryStateGate.js`、`qualityGate.js`、`overwriteGuard.js` |
 | 验证命令 | `node eval/check.mjs` | `node bin/checkup.mjs .` | `node tests/run_all.js` |
-| 2026-12-28 复跑 | 80 条 PASS · 样本 15/15 · CX01 10/10 case、47/47 断言 · runner 自测 16/16 | 13 通过 / 0 不通过 / 0 不确定 · 判定 `suspect`（扫到 3 处命令拼接形态） | 16 files · 653 pass · 0 fail（35.1s） |
+| 2026-12-28 复跑 | 80 条 PASS · 样本 15/15 · CX01 10/10 case、47/47 断言 · runner 自测 16/16 | 13 通过 / 0 不通过 / 0 不确定 · 判定 `suspect`（扫到 3 处命令拼接形态）· 自测 611 条全过（CI） | 16 files · 653 pass · 0 fail（35.1s） |
 | 个人贡献 | 边界规则、知识治理、验收口径、线上排障；工程改动借助 AI 编程工具完成并验证 | 判据、引擎、CLI、页面、exe 打包、自测，全是一个人 | 产品定义、引擎与门禁规则、验收断言、发布；工程改动借助 AI 编程工具完成并逐条验证 |
 | 现在就能体验 | [mmmclaw.com/kf](https://mmmclaw.com/kf) · [案例台](https://chickenboy-jyc.github.io/AIkefu/) | [便携版 exe](https://github.com/chickenboy-jyc/dsh-agent/releases/latest) · [13 个案例](https://chickenboy-jyc.github.io/dsh-agent/cases.html) | [官网下载](https://mmmclaw.com/douya-ai.html) · 仓库内 `docs/screenshots/` |
 
