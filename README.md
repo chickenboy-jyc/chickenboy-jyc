@@ -19,6 +19,7 @@
 | [douya-3.0-new](https://github.com/chickenboy-jyc/douya-3.0-new)（引擎 **DSH3.0**；演进证据见 [douya3.0，已归档](https://github.com/chickenboy-jyc/douya3.0)） | `node tests/run_all.js` | 引擎门禁：意图规则表 R0–R7 / 执行硬闸 / 交付状态门禁 / 质量门 L1–L5 / 覆盖保护，**594 条断言一次跑完** | 主进程 95 模块 · 7.18 万行 · 56 技能 · 14 files · 594 pass |
 | [panyiqi-claw](https://github.com/chickenboy-jyc/panyiqi-claw) | `npm test && npm run gates` | 基准冻结 + 三权责隔离的可运行内核 | 35/35 tests · 4/4 gates |
 | [agent-intent-gate](https://github.com/chickenboy-jyc/agent-intent-gate) | `node src/demo.mjs "把这份诊断报告存成 Word 文件"` | 从真实死锁里抽出来的意图门 + 交付授权门 | 25 tests · 24 过 / 1 跳过 / **0 失败** · 零依赖 |
+| [AIkefu](https://github.com/chickenboy-jyc/AIkefu) | `node eval/check.mjs`（离线评测校验）；`node samples/run-tests.mjs`（机制样本自测） | 客服 AI 的边界设计：**什么时候不许它答**。80 条脱敏真实会话回归集（77 baseline + 3 known_issue 复现历史故障）+ 15 条零依赖样本自测；在线体验 [mmmclaw.com/kf](https://mmmclaw.com/kf)。公开的是脱敏机制样本、评测基线与证据，不含公司业务源码 | 80 条评测 · 15/15 自测 · CI 五道闸 |
 
 **想直接上手**：下载 [`希孚之翼` 便携版](https://github.com/chickenboy-jyc/dsh-agent/releases/latest)（仓库 `dsh-agent`），双击，不用装 Node。
 
@@ -122,19 +123,21 @@ electron/          便携版 exe，双击就开，不用装 Node
 
 ---
 
-## 一份判断集，不是代码
+## 一份客服边界判断集：公开机制样本与证据，不是业务源码
 
 | 仓库 | 是什么 | 在线 |
 |---|---|---|
-| [AIkefu](https://github.com/chickenboy-jyc/AIkefu) | 客服 AI 的边界设计：**什么时候不许它答** | [mmmclaw.com/kf](https://mmmclaw.com/kf) |
+| [AIkefu](https://github.com/chickenboy-jyc/AIkefu) | 客服 AI 的边界设计：**什么时候不许它答**；公开脱敏机制样本、80 条评测基线、CI 校验与案例台 | [mmmclaw.com/kf](https://mmmclaw.com/kf) · [案例台](https://chickenboy-jyc.github.io/AIkefu/) |
 
-上面几个仓在解决「怎么让 Agent 把任务做完」；这一份反过来，解决「什么情况下不许它动手」。
+上面几个仓在解决「怎么让 Agent 把任务做完」；这一份反过来，解决「什么情况下不许它动手」，并把脱敏后的机制样本、评测集和回归校验一起公开——`node eval/check.mjs`、`node samples/run-tests.mjs` 可直接运行。
 
-九篇文档全部带实测数据，其中包括 **五个被自己数据否决的方案**——召回方案三次降级、给历史台账挂商品四条路全灭、品类覆盖预估 60–80% 实测 24.7%。
+16 篇文档全部带实测数据，其中包括 **五个被自己数据否决的方案**——召回方案三次降级、给历史台账挂商品四条路全灭、品类覆盖预估 60–80% 实测 24.7%。
 
 > 一个上线前被推翻的假设，比一个上线后被验证的成功值钱：前者说明你有一套能发现错误的方法。
 
 `mmmclaw.com/kf` 是它的生产形态（无人时段值守）。问判断题它会直出，问开放式问题会转人工——**那是设计，不是失败**。
+
+**边界也一起写明**：CX01 回归测试门禁整体仍未启用（22 case / 145 断言，证据可用 9/145，仅 1 条试点 case 可执行，状态 `SPEC_FROZEN_GATE_PENDING`）；2026-12-24 staging 暴露的 `real-0002` 已修复并补为试点 case，staging 与生产 80 条回放均为 80/80。这不是「测试门禁已落地」。
 
 ---
 
@@ -157,7 +160,7 @@ electron/          便携版 exe，双击就开，不用装 Node
 - shipcheck（原 `ruanjianjiance`，现为 dsh-agent 的 `bin/shipcheck.mjs`）只支持 JS/TS 系，不做类型检查（那该用 `tsc --checkJs`）。`no-guard` 是启发式，只作人工巡检清单，不计入结论。同一个形状下「删掉一个旧的、又新加一个同样的」它看不出来——它拦的是变多，不是换位置。
 - `douya-3.0-new` 主线：源码可见许可，学习 / 评估 / 二次开发允许，做成对外桌面产品或在线服务不允许（见其 `LICENSE`）。前端是**预编译产物**，改 UI 要另外的前端源码，不在库里；`python-runtime`（约 455 MB）与 `dsh-installer`（约 286 MB）不在库里——部分 Python 技能与 dsh 运行时需本机环境。**证据链尚未回迁**：CI、`gates/` 三道门禁、真机语料仍在归档仓 `douya3.0`（链接见上文）；594 条断言跑通 ≠ 每条判据都接了线。README 还登记了一个未修的洞：`drain()` 在"用户叫停 / 工具失败 / 门禁阻断 / 目标未完成"四个非正常终态仍会放行模型正文。这些没藏，写在它自己的 README「边界」段里。
 - `panyiqi-claw` 是抽取后的**最小内核**：证据链只到 `artifacts` + `acceptance`，`artifactCustody` / `runtimeEvidence` / `evidenceQuality` 未完整回迁。
-- `AIkefu` 是**方法论文档，不含代码**；结论绑在特定品类和特定语料上，换场景要重新测。
+- `AIkefu` 公开的是**脱敏机制样本、评测基线与证据**，不含公司业务源码（主路由、知识库、商品词表不公开），不能一键部署成完整客服；结论绑在特定品类和特定语料上，换场景要重测。CX01 回归门禁整体尚未启用，目前只有 1 条试点 case 可执行。
 - 通用基建（多租户、可观测性、部署、生态、企业管控）不是这些仓的强项。
 - **没有标准 benchmark**，效果靠人工判断——这是短板。
 
