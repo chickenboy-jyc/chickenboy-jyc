@@ -10,11 +10,11 @@
 
 ## 先看解决过什么恶心问题
 
-- **AI 客服明明已经答对，最后被自己的出口链改坏**：客户问加工单怎么联系，下游旧门用「我要买」子串命中否定句「不是我要买」，又给留言答复追加 400 热线。解决：否定购买守卫 + 已有工作人员留言不再补热线；staging/生产 80/80 回放、固定回归 27/27，并补成 CX01 第一条试点 case。
+- **AI 客服明明已经答对，最后被自己的出口链改坏**：客户问加工单怎么联系，下游旧门用「我要买」子串命中否定句「不是我要买」，又给留言答复追加 400 热线。解决：否定购买守卫 + 已有工作人员留言不再补热线；staging/生产 80/80 回放、固定回归 27/27，并补成 CX01 case `REG-R4-P445-001`。
 - **旧商品在发票、天气、退货之后“复活”**：问完商品插几句无关话题，再问说明书又发旧 PDF，问便宜点把合成树脂牙推成光固化复合树脂。解决：最终出口判断本轮意图、出口类型、旧锚点有没有被打断、品类是否一致；命中漂移就改澄清并清旧锚点。
 - **十万条历史聊天不能当答案库**：37.4% 不足 4 个字、`product_id` 全空、同商品有相反答案。解决：只当语料库，答案走确定性规则/商品库/实体消歧；缺资料给下一步和留言入口。
 - **红队一施压就露馅**：患者已用仍判正常、代下单不拒绝、换品牌丢品类。解决：最终出口做确定性校正；首测 182/250、3 条红线 → 复测 231/250、红线 0。
-- **最像成功的假象是“编译通过就算门禁落地”**：145 条断言编译全过、1 条试点 9/9，但 21/22 case 还缺证据。解决：缺证据 fail-closed，runner 不自行启用，P0 不可豁免；现在仍明确写 `GATE_NOT_ENABLED`。
+- **最像成功的假象是“编译通过就算门禁落地”**：145 条断言编译全过、1 条试点 9/9，但当时 21/22 case 还缺证据。解决：缺证据 fail-closed，runner 不自行启用，P0 不可豁免；后来把 v0 范围收敛到能真实取证的 10 条（P383 9 条 + P445 1 条，47 断言），补生产同 `turn_id` 证据后启用，10/10、47/47 通过；没实现的 12 条故障注入 F01–F12 明确移到 v1，不计入、不宣称覆盖。
 
 ---
 
@@ -29,7 +29,7 @@
 | [douya-3.0-new](https://github.com/chickenboy-jyc/douya-3.0-new)（引擎 **DSH3.0**；演进证据见 [douya3.0，已归档](https://github.com/chickenboy-jyc/douya3.0)） | `node tests/run_all.js` | 引擎门禁：意图规则表 R0–R7 / 执行硬闸 / 交付状态门禁 / 质量门 L1–L5 / 覆盖保护，**594 条断言一次跑完** | 主进程 95 模块 · 7.18 万行 · 56 技能 · 14 files · 594 pass |
 | [panyiqi-claw](https://github.com/chickenboy-jyc/panyiqi-claw) | `npm test && npm run gates` | 基准冻结 + 三权责隔离的可运行内核 | 35/35 tests · 4/4 gates |
 | [agent-intent-gate](https://github.com/chickenboy-jyc/agent-intent-gate) | `node src/demo.mjs "把这份诊断报告存成 Word 文件"` | 从真实死锁里抽出来的意图门 + 交付授权门 | 25 tests · 24 过 / 1 跳过 / **0 失败** · 零依赖 |
-| [AIkefu](https://github.com/chickenboy-jyc/AIkefu) | `node eval/check.mjs`（离线评测校验）；`node samples/run-tests.mjs`（机制样本自测） | 客服 AI 的边界设计：**什么时候不许它答**。80 条脱敏真实会话回归集（77 baseline + 3 known_issue 复现历史故障）+ 15 条零依赖样本自测；在线体验 [mmmclaw.com/kf](https://mmmclaw.com/kf)。公开的是脱敏机制样本、评测基线与证据，不含公司业务源码 | 80 条评测 · 15/15 自测 · CX01 runner 自测 14/14 · CI 六道闸 |
+| [AIkefu](https://github.com/chickenboy-jyc/AIkefu) | `node eval/check.mjs`（离线评测校验）；`node samples/run-tests.mjs`（机制样本自测）；`node docs/cx01-regression-gate-v0/tools/cx01-run.mjs`（CX01 v0 回归门禁） | 客服 AI 的边界设计：**什么时候不许它答**。80 条脱敏真实会话回归集（77 baseline + 3 known_issue 复现历史故障）+ 15 条零依赖样本自测；CX01 v0 已启用（10 case / 47 断言，生产同 `turn_id` 证据 100%，F01–F12 故障注入在 v1 未实现）；在线体验 [mmmclaw.com/kf](https://mmmclaw.com/kf)。公开的是脱敏机制样本、评测基线与证据，不含公司业务源码 | 80 条评测 · 15/15 自测 · CX01 v0 10/10 case、47/47 断言 · runner 自测 16/16 · CI 六道闸 |
 
 **想直接上手**：下载 [`希孚之翼` 便携版](https://github.com/chickenboy-jyc/dsh-agent/releases/latest)（仓库 `dsh-agent`），双击，不用装 Node。
 
@@ -147,7 +147,7 @@ electron/          便携版 exe，双击就开，不用装 Node
 
 `mmmclaw.com/kf` 是它的生产形态（无人时段值守）。问判断题它会直出，问开放式问题会转人工——**那是设计，不是失败**。
 
-**边界也一起写明**：CX01 回归测试门禁整体仍未启用（22 case / 145 断言，证据可用 9/145，仅 1 条试点 case 可执行，状态 `SPEC_FROZEN_GATE_PENDING`）；2026-12-24 staging 暴露的 `real-0002` 已修复并补为试点 case，staging 与生产 80 条回放均为 80/80。这不是「测试门禁已落地」。
+**边界也一起写明**：CX01 回归测试门禁 v0 已启用，但范围只覆盖 10 条有生产同 `turn_id` 证据的 case / 47 条断言（P383 9 条 + P445 1 条，10/10、47/47 PASS，证据完整率 100%）；12 条 R5 故障注入 F01–F12 因生产尚未实现故障注入与 AnswerAssembler 契约，已移到 `FAULT-CASES-v1.json` 标 `NOT_IMPLEMENTED_V1`，不计入 v0、不宣称覆盖。2026-12-24 staging 暴露的 `real-0002` 已修复，staging 与生产 80 条回放均为 80/80。这不是「全量状态机门禁已落地」，也不是故障注入或 L4/L5 已覆盖。
 
 ---
 
@@ -170,7 +170,7 @@ electron/          便携版 exe，双击就开，不用装 Node
 - shipcheck（原 `ruanjianjiance`，现为 dsh-agent 的 `bin/shipcheck.mjs`）只支持 JS/TS 系，不做类型检查（那该用 `tsc --checkJs`）。`no-guard` 是启发式，只作人工巡检清单，不计入结论。同一个形状下「删掉一个旧的、又新加一个同样的」它看不出来——它拦的是变多，不是换位置。
 - `douya-3.0-new` 主线：源码可见许可，学习 / 评估 / 二次开发允许，做成对外桌面产品或在线服务不允许（见其 `LICENSE`）。前端是**预编译产物**，改 UI 要另外的前端源码，不在库里；`python-runtime`（约 455 MB）与 `dsh-installer`（约 286 MB）不在库里——部分 Python 技能与 dsh 运行时需本机环境。**证据链尚未回迁**：CI、`gates/` 三道门禁、真机语料仍在归档仓 `douya3.0`（链接见上文）；594 条断言跑通 ≠ 每条判据都接了线。README 还登记了一个未修的洞：`drain()` 在"用户叫停 / 工具失败 / 门禁阻断 / 目标未完成"四个非正常终态仍会放行模型正文。这些没藏，写在它自己的 README「边界」段里。
 - `panyiqi-claw` 是抽取后的**最小内核**：证据链只到 `artifacts` + `acceptance`，`artifactCustody` / `runtimeEvidence` / `evidenceQuality` 未完整回迁。
-- `AIkefu` 公开的是**脱敏机制样本、评测基线与证据**，不含公司业务源码（主路由、知识库、商品词表不公开），不能一键部署成完整客服；结论绑在特定品类和特定语料上，换场景要重测。CX01 回归门禁整体尚未启用，目前只有 1 条试点 case 可执行。
+- `AIkefu` 公开的是**脱敏机制样本、评测基线与证据**，不含公司业务源码（主路由、知识库、商品词表不公开），不能一键部署成完整客服；结论绑在特定品类和特定语料上，换场景要重测。CX01 v0 已启用但只覆盖 10 条可取证 case（47 断言），12 条 F01–F12 故障注入在 v1 未实现，不计入、不宣称覆盖。
 - 通用基建（多租户、可观测性、部署、生态、企业管控）不是这些仓的强项。
 - **没有标准 benchmark**，效果靠人工判断——这是短板。
 
