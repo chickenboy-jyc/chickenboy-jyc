@@ -65,7 +65,7 @@
 | 关键代码入口 | `eval/check.mjs`、`samples/run-tests.mjs`、`docs/cx01-regression-gate-v0/tools/cx01-run.mjs`、`slices/`（415 行脱敏框架） | `engine/`（规则）→ `lib/checkup.mjs`（13 盏灯唯一定义处）→ `bin/checkup.mjs` / `bin/server.mjs` / `electron/`；MCP：`bin/shipcheck-mcp.mjs` | `src/main/agentEngineDsh.js`（主循环）、`intentGate.js`、`execBudget.js`、`deliveryStateGate.js`、`qualityGate.js`、`overwriteGuard.js` |
 | 验证命令 | `node eval/check.mjs` | `node bin/checkup.mjs .` | `node tests/run_all.js` |
 | 2026-12-28 复跑 | 80 条 PASS · 样本 15/15 · CX01 10/10 case、47/47 断言 · runner 自测 16/16 | 13 通过 / 0 不通过 / 0 不确定 · 判定 `suspect`（扫到 3 处命令拼接形态）· 自测 611 条全过（CI） | 16 files · 653 pass · 0 fail（35.1s） |
-| 演示（2026-12-29 实录） | [GIF](https://github.com/chickenboy-jyc/AIkefu/blob/main/docs/demo/kf-demo.gif) · [MP4](https://github.com/chickenboy-jyc/AIkefu/blob/main/docs/demo/kf-demo.mp4)：先反问哪一款，给全型号后命中商品卡（16 秒） | [GIF](https://github.com/chickenboy-jyc/dsh-agent/blob/master/docs/demo/dsh-agent-demo.gif) · [MP4](https://github.com/chickenboy-jyc/dsh-agent/blob/master/docs/demo/dsh-agent-demo.mp4)：输入目录 → 第 0 步画像 → 13 盏灯 → 判定不能当通过（18 秒） | [GIF](https://github.com/chickenboy-jyc/douya-3.0-new/blob/main/docs/demo/douya-demo.gif) · [MP4](https://github.com/chickenboy-jyc/douya-3.0-new/blob/main/docs/demo/douya-demo.mp4)：派活 → 反问 5 项前提 → 回「按默认出初稿」→ 落盘 174 行 Markdown（28 秒，工作区历史与顶栏用户名已模糊） |
+| 演示（2026-12-29 实录） | [GIF](https://github.com/chickenboy-jyc/AIkefu/blob/main/docs/demo/kf-demo.gif) · [MP4](https://github.com/chickenboy-jyc/AIkefu/blob/main/docs/demo/kf-demo.mp4)：先反问哪一款，给全型号后命中商品卡 ¥223.00（11 秒） | [GIF](https://github.com/chickenboy-jyc/dsh-agent/blob/master/docs/demo/dsh-agent-demo.gif) · [MP4](https://github.com/chickenboy-jyc/dsh-agent/blob/master/docs/demo/dsh-agent-demo.mp4)：输入目录 → 第 0 步画像 → 13 盏灯 → 判定不能当通过（18 秒） | [GIF](https://github.com/chickenboy-jyc/douya-3.0-new/blob/main/docs/demo/douya-demo.gif) · [MP4](https://github.com/chickenboy-jyc/douya-3.0-new/blob/main/docs/demo/douya-demo.mp4)：派活 → 反问 5 项前提 → 回「按默认出初稿」→ 落盘 174 行 Markdown（28 秒，工作区历史与顶栏用户名已模糊） |
 | 现在就能体验 | [mmmclaw.com/kf](https://mmmclaw.com/kf) · [案例台](https://chickenboy-jyc.github.io/AIkefu/) | [便携版 exe](https://github.com/chickenboy-jyc/dsh-agent/releases/latest) · [13 个案例](https://chickenboy-jyc.github.io/dsh-agent/cases.html) | [官网下载](https://mmmclaw.com/douya-ai.html) · 仓库内 `docs/screenshots/` |
 
 ---
@@ -230,7 +230,7 @@ electron/          便携版 exe，双击就开，不用装 Node
 - `AIkefu` 公开的是**脱敏机制样本、评测基线与证据**，不含公司业务源码（主路由、知识库、商品词表不公开），不能一键部署成完整客服；结论绑在特定品类和特定语料上，换场景要重测。CX01 v0 已启用但只覆盖 10 条可取证 case（47 断言），12 条 F01–F12 故障注入在 v1 未实现，不计入、不宣称覆盖。
 - 通用基建（多租户、可观测性、部署、生态、企业管控）不是这些仓的强项。
 - **没有标准 benchmark**，效果靠人工判断——这是短板。
-- **演示是实录，不是动画**：三个 README 的 `docs/demo/` 各有 GIF（内嵌）和 MP4。希孚之翼 18 秒（扫本目录，判定 `suspect`）、AIkefu 16 秒（在线版同后端两问：先反问、再命中商品卡）、douya 28 秒（派活 → 反问前提 → 按默认出初稿 → 落盘 174 行 Markdown；工作区历史与顶栏用户名已模糊）。
+- **演示是实录，不是动画**：三个 README 的 `docs/demo/` 各有 GIF（内嵌）和 MP4。希孚之翼 18 秒（扫本目录，判定 `suspect`）、AIkefu 11 秒（在线版同后端两问：先反问、再命中商品卡；两次等待已快进）、douya 28 秒（派活 → 反问前提 → 按默认出初稿 → 落盘 174 行 Markdown；工作区历史与顶栏用户名已模糊）。
 
 ---
 
