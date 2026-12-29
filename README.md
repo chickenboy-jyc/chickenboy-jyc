@@ -22,7 +22,7 @@
 
 - **解决什么**：明明答对了却被自己的出口链改坏；旧商品在发票、天气、退货之后"复活"；十万条历史聊天不能当答案库；红队一施压就露馅；编译通过被当成门禁落地。
 - **一条命令**：`node eval/check.mjs` → 80 条评测 PASS（77 baseline / 3 known_issue）；`node samples/run-tests.mjs` → 15/15 PASS；`node docs/cx01-regression-gate-v0/tools/cx01-run.mjs` → CX01 v0 10 case / 47 断言全过
-- **先看**：[在线体验 mmmclaw.com/kf](https://mmmclaw.com/kf) · [案例台](https://chickenboy-jyc.github.io/AIkefu/) · 16 篇带实测数据的文档 · 五个被自己数据否决的方案
+- **先看**：[在线体验 mmmclaw.com/kf](https://mmmclaw.com/kf) · [生产环境截图](https://github.com/chickenboy-jyc/AIkefu/blob/main/docs/evidence/2026-12-29-mmm920-kf-production.png) · [案例台](https://chickenboy-jyc.github.io/AIkefu/) · 16 篇带实测数据的文档 · 五个被自己数据否决的方案
 - **边界**：公开的是脱敏机制样本、评测基线与证据，不含业务源码；CX01 v0 只覆盖 10 条可取证 case，F01–F12 故障注入 v1 未实现，不宣称覆盖
 
 ### 2. [希孚之翼（dsh-agent）](https://github.com/chickenboy-jyc/dsh-agent) — 上线前体检：这东西能不能上
