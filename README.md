@@ -21,7 +21,7 @@
 > **生产在用**：每天 **22:30 – 次日 07:59** 无人工时段，[mmm920.com](https://mmm920.com) 梅苗苗官网客服由它在线值守（这个时段打开官网客服，对面就是它）。线上实例 [mmmclaw.com/kf](https://mmmclaw.com/kf) 与本文评测、案例为同一后端。
 
 - **解决什么**：明明答对了却被自己的出口链改坏；旧商品在发票、天气、退货之后"复活"；十万条历史聊天不能当答案库；红队一施压就露馅；编译通过被当成门禁落地。
-- **一条命令**：`node eval/check.mjs` → 80 条跑完：**77 baseline PASS / 3 known_issue**；`node samples/run-tests.mjs` → 15/15 PASS；`node docs/cx01-regression-gate-v0/tools/cx01-run.mjs` → CX01 v0 10 case / 47 断言全过
+- **一条命令**：`node eval/check.mjs` → 80 条跑完：**77 baseline PASS / 3 known_issue**（这 3 条是历史故障样本，「通过」= 仍能复现它，不是答对）；`node samples/run-tests.mjs` → 15/15 PASS；`node docs/cx01-regression-gate-v0/tools/cx01-run.mjs` → CX01 v0 10 case / 47 断言全过
 - **先看**：[在线体验 mmmclaw.com/kf](https://mmmclaw.com/kf) · [生产环境截图](https://github.com/chickenboy-jyc/AIkefu/blob/main/docs/evidence/2026-12-29-mmm920-kf-production.png) · [案例台](https://chickenboy-jyc.github.io/AIkefu/) · 16 篇带实测数据的文档 · 五个被自己数据否决的方案
 - **边界**：公开的是脱敏机制样本、评测基线与证据，不含业务源码；CX01 v0 只覆盖 10 条可取证 case，F01–F12 故障注入 v1 未实现，不宣称覆盖
 
@@ -71,6 +71,8 @@
 | 2026-12-28 复跑 | 80 条跑完：77 baseline PASS / 3 known_issue · 样本 15/15 · CX01 10/10 case、47/47 断言 · runner 自测 16/16 | 13 通过 / 0 不通过 / 0 不确定 · 判定 `suspect`（扫到 3 处命令拼接形态）· 自测 611 条全过（CI） | 16 files · 653 pass · 0 fail（35.1s） |
 | 演示（2026-12-29 实录） | [GIF](https://github.com/chickenboy-jyc/AIkefu/blob/main/docs/demo/kf-demo.gif) · [MP4](https://github.com/chickenboy-jyc/AIkefu/blob/main/docs/demo/kf-demo.mp4)：不存在的色号直接说没有，按它给的线索命中商品卡 ¥75.00（13.5 秒） | [GIF](https://github.com/chickenboy-jyc/dsh-agent/blob/master/docs/demo/dsh-agent-demo.gif) · [MP4](https://github.com/chickenboy-jyc/dsh-agent/blob/master/docs/demo/dsh-agent-demo.mp4)：输入目录 → 第 0 步画像 → 13 盏灯全绿 → 结论仍是不能当通过（10.5 秒） | [GIF](https://github.com/chickenboy-jyc/douya-3.0-new/blob/main/docs/demo/douya-demo.gif) · [MP4](https://github.com/chickenboy-jyc/douya-3.0-new/blob/main/docs/demo/douya-demo.mp4)：派活 → 反问 5 项前提 → 回「按默认出初稿」→ 落盘 174 行 Markdown（28 秒，工作区历史与顶栏用户名已模糊） |
 | 现在就能体验 | [mmmclaw.com/kf](https://mmmclaw.com/kf) · [案例台](https://chickenboy-jyc.github.io/AIkefu/) | [便携版 exe](https://github.com/chickenboy-jyc/dsh-agent/releases/latest) · [13 个案例](https://chickenboy-jyc.github.io/dsh-agent/cases.html) | [官网下载](https://mmmclaw.com/douya-ai.html) · 仓库内 `docs/screenshots/` |
+
+> **2026-12-29 空目录复核**：三个仓库各自 `git clone --depth 1` 到空目录、**不装 node_modules**，直接跑上表「验证命令」三行——douya `run_all.js` 653 pass / 34.5s；AIkefu `eval/check.mjs` 77 baseline + 3 known_issue、`samples/run-tests.mjs` 15/15；dsh-agent `checkup.mjs .` 通过 13。**能直接跑的是这些校验命令；产品本体不在其中**（douya 还需 `python-runtime` 与 dsh 运行时，AIkefu 公开的是脱敏样本）。
 
 ---
 
