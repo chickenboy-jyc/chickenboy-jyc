@@ -17,6 +17,8 @@
 ### 1. [AIkefu](https://github.com/chickenboy-jyc/AIkefu) — 客服 AI 的边界：什么时候不许它答
 
 > 医疗耗材电商场景的 AI 客服。模型只负责候选生成，最终给客户看的那句话由确定性路由、实体绑定和出口门禁裁决。
+>
+> **跨部门在用**：另一个运营部门已接入使用（本部门未接入）；本部门只做评测与迭代。线上实例 [mmmclaw.com/kf](https://mmmclaw.com/kf) 与本文评测、案例为同一后端。
 
 - **解决什么**：明明答对了却被自己的出口链改坏；旧商品在发票、天气、退货之后"复活"；十万条历史聊天不能当答案库；红队一施压就露馅；编译通过被当成门禁落地。
 - **一条命令**：`node eval/check.mjs` → 80 条评测 PASS（77 baseline / 3 known_issue）；`node samples/run-tests.mjs` → 15/15 PASS；`node docs/cx01-regression-gate-v0/tools/cx01-run.mjs` → CX01 v0 10 case / 47 断言全过
@@ -36,6 +38,8 @@
 ### 3. [douya-3.0-new](https://github.com/chickenboy-jyc/douya-3.0-new) — 豆芽 CLAW：给运营用的桌面 Agent
 
 > 一句话交给它，它自己拆任务、调工具、写文件、交成品（Word / Excel / PPT / 图表 / 海报 / 视频 / 网页 / 公众号稿）。合不合格由程序判，不由模型自己说。
+>
+> **使用现状**：运营 / 产品负责人本机日常在用——工作区 45 个任务目录（2026-12-15 起）；已在官网分发。
 
 - **解决什么**：它说做完了、打开是空的；什么都不问就开干；说"改一下"原稿没了、对外稿里编了个数字。
 - **一条命令**：`node tests/run_all.js` → **16 files · 653 pass · 0 fail**（35.1s）
@@ -203,7 +207,7 @@ electron/          便携版 exe，双击就开，不用装 Node
 | [panyiqi-claw](https://github.com/chickenboy-jyc/panyiqi-claw) | 基准冻结 + 三权责隔离的可运行内核 | 35/35 tests · 4/4 gates |
 | [agent-intent-gate](https://github.com/chickenboy-jyc/agent-intent-gate) | 从真实「存成 Word 文件」死锁里抽出的意图门 + 交付授权门 | 25 tests（24 过 / 1 跳过 / 0 失败）· 零依赖 |
 | [ruanjianjiance](https://github.com/chickenboy-jyc/ruanjianjiance) | 原 shipcheck，2026-12-18 已并入 dsh-agent，归档只读 | 引擎 / CLI / MCP / 41 条断言都在 dsh-agent 里 |
-| [douya3.0](https://github.com/chickenboy-jyc/douya3.0) | douya-3.0-new 的演进证据与归档门禁 | 归档只读 |
+| [douya3.0](https://github.com/chickenboy-jyc/douya3.0) | **已归档 · douya-3.0-new 的演进证据与门禁** | 归档只读 |
 | [douya-claw](https://github.com/chickenboy-jyc/douya-claw) | 豆芽 CLAW 0.21.34 源码快照 | 归档只读 |
 
 ---
